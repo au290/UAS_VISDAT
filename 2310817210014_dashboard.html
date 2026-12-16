@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Penjualan Starpets</title>
+<style>
+:root{
+  --bg:#FFFFFF; --panel:#FFFFFF; --panel2:#F4F4F4; --line:rgba(0,0,0,.16);
+  --txt:#111111; --mut:#555555; --blue:#111111; --lblue:#555555; --red:#111111; --gold:#111111; --neu:#8A8A8A; --lgray:#C8C8C8;
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI","Helvetica Neue",Roboto,system-ui,-apple-system,Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.num,.v,td.n{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+a{color:var(--lblue)}
+/* hero */
+.hero{position:relative;height:320px;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,23,34,0) 40%,rgba(13,23,34,.95) 100%)}
+.ttl{position:absolute;left:0;right:0;bottom:0;padding:0 28px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;max-width:1360px;margin:0 auto}
+h1{margin:0;font-family:var(--display);font-size:46px;line-height:1.02;font-weight:700;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+h1 .u{color:var(--blue)} h1 .b{color:var(--red)}
+.sub{margin:8px 0 0;color:#333333;font-size:15px}
+.src{font-size:12px;color:var(--mut);text-align:right}
+.wrap{max-width:1360px;margin:0 auto;padding:0 28px 48px}
+/* filter bar */
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:0 -28px;padding:10px 28px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.fg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fg>span{font-size:11px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;font-weight:600}
+input[type=date]{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:13px;min-height:34px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;min-height:34px}
+.chip[aria-pressed="true"]{background:transparent;color:var(--gold);border-color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold);font-weight:700}
+input[type=date],select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;min-height:34px}
+.btn{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px;min-height:34px}
+.btn:hover{border-color:var(--gold);color:var(--gold)} .btn:disabled{opacity:.35;cursor:default}
+.hint{font-size:12.5px;color:var(--mut);margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;background:transparent;border:1px solid var(--gold);border-radius:999px;padding:3px 10px;color:var(--gold);cursor:pointer}
+/* sections */
+.sec{margin-top:30px}
+.sech{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;padding-top:12px;border-top:1px solid #111}
+.sech h2{margin:0;font-family:var(--display);font-size:24px;font-weight:700}
+.sech span{font-size:13px;color:var(--mut)}
+/* KPI */
+.kpis{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.kpi{display:flex;flex-direction:column;justify-content:flex-start}
+.kpi{background:var(--panel);border-radius:6px;padding:14px 16px;border-top:3px solid var(--neu)}
+.kpi.ok{border-top-color:var(--blue)} .kpi.bad{border-top-color:var(--red)}
+.kpi .l{font-size:12px;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+.kpi .v{font-family:var(--display);font-size:34px;font-weight:700;margin-top:6px;line-height:1.05}
+.kpi.big .v{font-size:46px}
+.kpi .s{font-size:13px;color:#333333;margin-top:6px;line-height:1.4}
+.kpi .s b{font-weight:700}
+/* insights */
+.ins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.icard{background:var(--panel);border-radius:6px;padding:14px 16px;border-left:4px solid var(--blue)}
+.icard.att{border-left-color:var(--red)}
+.icard .k{font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--blue)}
+.icard.att .k{color:var(--red)}
+.icard p{margin:6px 0 0;font-size:15px;line-height:1.45}
+.icard p b{font-family:var(--display);font-size:19px}
+/* panels */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start}
+.card{background:var(--panel);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c5{grid-column:span 5}
+.kick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);font-weight:600}
+.rq{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:3px;padding:2px 6px}
+.ans{font-family:var(--display);font-size:32px;font-weight:700;line-height:1.05}
+.head{font-size:15px;margin:0;color:#333333;line-height:1.45}
+.tog{display:flex;gap:6px;flex-wrap:wrap}
+.chart{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chart svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--sans)}
+.mono{font-family:var(--mono)}
+.hit{cursor:pointer;outline:none}
+.hit:hover>.mk,.hit:focus>.mk{opacity:.8}
+.hit:focus-visible>rect.bg{stroke:var(--gold);stroke-width:2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+/* recommendations */
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rec{background:var(--panel2);border-radius:6px;padding:14px 16px}
+.rec .n{font-family:var(--display);font-size:30px;color:var(--mut);font-weight:700;line-height:1}
+.rec h3{margin:6px 0 4px;font-size:16px}
+.rec p{margin:0;font-size:13.5px;color:#333333;line-height:1.45}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12px}
+th button{all:unset;cursor:pointer}
+td.n,th.n{text-align:right}
+.pager{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut);gap:10px;flex-wrap:wrap;margin-top:8px}
+input[type=search]{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:34px;width:240px}
+.ok{color:var(--blue)} .bad{color:var(--red)} .gold{color:var(--gold)}
+#tip{position:fixed;pointer-events:none;z-index:50;background:#111;color:#fff;border-radius:6px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.35);display:none;max-width:270px}
+#loader,#empty{display:none;margin:28px auto;max-width:720px;text-align:center;background:var(--panel);border:2px dashed rgba(0,0,0,.3);border-radius:8px;padding:34px 24px}
+#loader.drag{background:var(--panel2)}
+#loader h2,#empty h2{margin:0 0 8px;font-family:var(--display);font-size:24px}
+#loader p,#empty p{color:var(--mut);margin:6px 0 16px;line-height:1.5}
+#app{display:none}
+footer{margin-top:28px;font-size:12px;color:var(--mut);text-align:center}
+@media (prefers-reduced-motion:no-preference){.fade{opacity:0;transform:translateY(6px);animation:in .5s ease forwards}.fade:nth-child(2){animation-delay:.06s}.fade:nth-child(3){animation-delay:.12s}.fade:nth-child(4){animation-delay:.18s}@keyframes in{to{opacity:1;transform:none}}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ins{grid-template-columns:repeat(2,minmax(0,1fr))}.c7,.c5{grid-column:span 12}.split{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .hero{height:auto}.hero img{position:static;height:190px}.hero .shade{display:none}
+  .ttl{position:static;padding:16px 18px 0}h1{font-size:32px;text-shadow:none}.src{text-align:left}
+  .wrap{padding:0 16px 40px}.bar{margin:0 -16px;padding:10px 16px;position:static}
+  .kpis,.ins,.recs{grid-template-columns:1fr}.chart svg{min-width:600px}.ans{font-size:26px}
+}
+@media print{
+  body{background:#fff;color:#0B2545}.bar,.hint,.tog,#reload,.pager,input[type=search],#tip{display:none!important}
+  .hero{height:200px}.card,.kpi,.icard,.rec{background:#fff;border:1px solid #c8d3e2;break-inside:avoid}
+  .kpi .s,.icard p,.head,.rec p{color:#0B2545}svg text{fill:#0B2545}
+}
+
+/* plain square boxes, uniform colour */
+*,*::before,*::after{border-radius:1pt!important}
+svg rect{rx:0;ry:0}
+.kpi,.kpi.ok,.kpi.bad,.icard,.icard.att,.card,.rec{border:1px solid var(--line)!important;background:var(--panel)!important}
+.kpi .v{color:var(--txt)!important}
+.kpi .v *{color:inherit!important}
+
+/* black & white */
+.chip[aria-pressed="true"]{background:#111!important;color:#fff!important;border-color:#111!important;box-shadow:none!important}
+.chip{background:#fff}
+select,input[type=search],input[type=date]{background:#fff}
+.hit:focus-visible>rect.bg{stroke:#111}
+.hero h1{color:#fff} .hero h1 .u{color:#4D9BF0} .hero h1 .b{color:#FF5A6B}
+.hero .sub{color:#E6E6E6} .hero .src{color:#CFCFCF}
+.hero .btn{color:#fff;border-color:rgba(255,255,255,.45)}
+.hero .shade{background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%)!important}
+.icard .k,.icard.att .k{color:#111}
+@media (max-width:640px){.hero{background:#fff}.hero h1{color:#111}.hero .sub{color:#333}.hero .src{color:#555}.hero .btn{color:#111;border-color:rgba(0,0,0,.25)}}
+
+/* Data Studio look: white, Times New Roman, black text, blue highlight, grey rest */
+:root{--display:"Times New Roman",Times,serif;--sans:"Times New Roman",Times,serif;--mono:"Times New Roman",Times,serif;--txt:#000;--mut:#000;--line:#DADCE0}
+html,body{background:#fff;color:#000}
+body *{color:#000!important}
+svg text{fill:#000!important;font-family:"Times New Roman",Times,serif!important}
+.top{max-width:1360px;margin:0 auto;padding:28px 28px 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid #DADCE0}
+.top h1{font-size:34px;text-shadow:none}
+.sub{color:#000}
+.src{text-align:right}
+.kpi,.icard,.card,.rec{border:1px solid #DADCE0!important;background:#fff!important}
+.icard,.icard.att{border-left:1px solid #DADCE0!important}
+.sech{border-top:1px solid #DADCE0!important}
+.chip{background:#fff;border-color:#DADCE0}
+.chip[aria-pressed="true"]{background:#E8F0FE!important;color:#000!important;border-color:#4285F4!important;box-shadow:none!important;font-weight:700}
+.btn{border-color:#DADCE0} .btn:hover{border-color:#4285F4}
+.tag{border-color:#4285F4;background:#E8F0FE}
+.rq{border-color:#DADCE0}
+:focus-visible{outline-color:#4285F4}
+.hit:focus-visible>rect.bg{stroke:#4285F4}
+#tip{background:#fff;border:1px solid #DADCE0;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#loader,#empty{background:#fff;border:1px dashed #9AA0A6}
+table{font-size:14px}
+th{background:#F1F3F4;font-weight:700;font-size:13px;border-bottom:1px solid #DADCE0}
+td{border-bottom:1px solid #EEEEEE}
+tbody tr:nth-child(even) td{background:#FAFAFA}
+#c3t table{margin-top:6px}
+@media (max-width:640px){.top{padding:20px 16px 14px}.top h1{font-size:28px}.src{text-align:left}}
+
+/* pure dashboard: no narrative text */
+.sub,.hint>span:first-child,.ans,.head,footer,#recs,.sech span{display:none!important}
+section[aria-labelledby="hi"],section[aria-labelledby="hr"]{display:none!important}
+section[aria-labelledby="hk"] .sech,section[aria-labelledby="ha"] .sech{display:none!important}
+.kpi .s{display:none!important}
+.kick{font-size:15px;font-weight:700}
+.sec{margin-top:16px}
+.top{padding-bottom:12px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Dashboard Penjualan Starpets</h1>
+    <p class="sub">Dashboard penjualan pet Roblox di Starpets · 8 akun penjual · waktu WITA (UTC+8)</p>
+  </div>
+  <div class="src"><div id="srcInfo">Belum ada data</div><button class="btn" id="reload" type="button" style="margin-top:6px">Muat CSV lain</button></div>
+</header>
+
+<main class="wrap">
+  <section id="loader" aria-live="polite">
+    <h2>Pilih file CSV penjualan</h2>
+    <p>Browser tidak mengizinkan halaman offline membaca file di folder secara otomatis. Pilih atau seret file <b>2310817210014_data.csv</b> ke sini. Data hanya dibaca di laptop ini dan disimpan di browser agar pembukaan berikutnya langsung tampil.</p>
+    <label class="btn" for="file">Pilih file CSV</label>
+    <input id="file" type="file" accept=".csv,text/csv" hidden>
+    <p id="loadErr" class="bad" style="margin-top:14px"></p>
+  </section>
+
+  <div id="app">
+    <div class="bar" role="toolbar" aria-label="Filter data">
+      <div class="fg"><span>Tanggal</span><input type="date" id="fFrom" aria-label="Dari tanggal"><span style="text-transform:none;letter-spacing:0;font-weight:400">s.d.</span><input type="date" id="fTo" aria-label="Sampai tanggal"></div>
+      <div class="fg"><span>Status</span><select id="fStat" aria-label="Filter status"></select></div>
+      <div class="fg"><span>Rarity</span><select id="fRare" aria-label="Filter rarity"></select></div>
+      <div class="fg"><span>Tipe</span><select id="fPump" aria-label="Filter tipe pet"></select></div>
+      <div class="fg"><span>Akun</span><select id="fAcc" aria-label="Filter akun"></select></div>
+      <button class="btn" id="reset" type="button">Reset filter</button>
+    </div>
+    <p class="hint"><span>Klik batang atau irisan donat di grafik untuk memfilter seluruh dashboard. Semua angka dan insight ikut berubah.</span><span id="active"></span></p>
+
+    <section id="empty" aria-live="polite"><h2>Sungai sepi</h2><p>Tidak ada transaksi untuk kombinasi filter ini.</p><button class="btn" type="button" id="reset2">Reset filter</button></section>
+
+    <div id="content">
+      <section class="sec" aria-labelledby="hk">
+        <div class="sech"><h2 id="hk">Ringkasan</h2><span>angka utama untuk filter yang aktif</span></div>
+        <div class="kpis" id="kpis"></div>
+      </section>
+
+      <section class="sec" aria-labelledby="hi">
+        <div class="sech"><h2 id="hi">Insight utama</h2><span>dihitung otomatis dari data yang sedang ditampilkan</span></div>
+        <div class="ins" id="ins"></div>
+      </section>
+
+      <section class="sec" aria-labelledby="ha">
+        <div class="sech"><h2 id="ha">Analisis per pertanyaan</h2><span>RQ1–RQ5</span></div>
+        <div class="grid">
+          <article class="card c12">
+            <div class="kick">Penjualan vs pendapatan per pet</div>
+            <div class="ans" id="a1"></div><p class="head" id="h1"></p>
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="tog" id="t1sort"></div><div class="tog" id="t1n"></div></div>
+            <div class="chart" id="c1"></div>
+            <div class="legend"><span><i style="background:#DADCE0"></i>% dari jumlah penjualan</span><span><i style="background:#9AA0A6"></i>% dari pendapatan</span><span><i style="background:#4285F4"></i>% pendapatan, pet yang disorot</span></div>
+          </article>
+
+          <article class="card c7">
+            <div class="kick">Harga per rarity</div>
+            <div class="ans" id="a2"></div><p class="head" id="h2"></p>
+            <div class="tog" id="t2"></div>
+            <div class="chart" id="c2"></div>
+          </article>
+
+          <article class="card c5">
+            <div class="kick">Penjualan per tipe</div>
+            <div class="ans" id="a3"></div><p class="head" id="h3"></p>
+            <div class="chart" id="c3"></div><div class="chart" id="c3t"></div>
+          </article>
+
+          <article class="card c12">
+            <div class="kick">Transaksi gagal</div>
+            <div class="ans" id="a4"></div><p class="head" id="h4"></p>
+            <div class="split"><div class="chart" id="c4"></div><div class="chart" id="c4b"></div></div>
+          </article>
+
+          <article class="card c5">
+            <div class="kick">Penjualan per jam</div>
+            <div class="ans" id="a5"></div><p class="head" id="h5"></p>
+            <div class="tog" id="t5"></div>
+            <div class="chart" id="c5"></div>
+          </article>
+
+          <article class="card c7">
+            <div class="kick">Pendapatan per hari</div>
+            <div class="ans" id="a6"></div><p class="head" id="h6"></p>
+            <div class="chart" id="c6"></div>
+            <div class="legend"><span><i style="background:#9AA0A6;height:3px;vertical-align:3px"></i>pendapatan masuk (USD)</span><span><i style="background:#4285F4;border-radius:50%!important"></i>hari terbaik</span><span><i style="background:repeating-linear-gradient(90deg,#DADCE0 0 5px,transparent 5px 9px);height:3px;vertical-align:3px"></i>hilang karena transaksi gagal (USD)</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="hr">
+        <div class="sech"><h2 id="hr">Rekomendasi</h2><span>apa yang sebaiknya dilakukan penjual</span></div>
+        <div class="recs" id="recs"></div>
+      </section>
+
+      <section class="sec" aria-labelledby="ht">
+        <div class="sech" style="justify-content:space-between;flex-wrap:wrap"><h2 id="ht">Daftar transaksi</h2><input type="search" id="q" placeholder="Cari pet atau akun..." aria-label="Cari transaksi"></div>
+        <div class="chart"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+        <div class="pager"><span id="pinfo"></span><span><button class="btn" id="prev" type="button">‹ Sebelumnya</button> <button class="btn" id="next" type="button">Berikutnya ›</button></span></div>
+      </section>
+    </div>
+    <footer>Data: riwayat penjualan Starpets milik penulis · Damarjati Suryo Laksono (2310817210014) · UTS Visualisasi Data, Universitas Lambung Mangkurat · ilustrasi karya sendiri</footer>
+  </div>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+const CSV_NAMES = ["2310817210014_data.csv", "2310817210014_UTS_VISDAT.csv", "data.csv"];
+const STORE_KEY = "pasarTerapungCSV";
+const C = {hi:"#4285F4", blue:"#000000", lblue:"#000000", red:"#000000", gold:"#4285F4", neu:"#9AA0A6", lgray:"#DADCE0", dgray:"#DADCE0", txt:"#000000", mut:"#000000", bg:"#FFFFFF", grid:"#E0E0E0"};
+const RARE_ORDER = ["common","uncommon","rare","ultra_rare","legendary"];
+const RARE_LBL = {common:"Common",uncommon:"Uncommon",rare:"Rare",ultra_rare:"Ultra Rare",legendary:"Legendary"};
+const PUMP_LBL = {"default":"Normal",neon:"Neon",mega_neon:"Mega Neon"};
+const PUMP_ORDER = ["default","mega_neon","neon"];
+const PUMP_COL = {"default":"#111111", mega_neon:"#8A8A8A", neon:"#C8C8C8"};
+const fmt = (v, d=1) => Number(v).toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd = v => "USD " + fmt(v,2);
+const pct = v => fmt(v,1) + "%";
+const p2 = n => String(n).padStart(2,"0");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NS = "http://www.w3.org/2000/svg";
+const sum = a => a.reduce((s,v) => s + v, 0);
+const median = a => { if (!a.length) return 0; const s = [...a].sort((x,y) => x-y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
+const revenue = a => sum(a.filter(d => d.ok).map(d => d.price));
+const uniq = a => [...new Set(a)];
+
+let ALL = [], F = null, FULLDAYS = [];
+const st = {sort1:"jual", n1:8, stat2:"median", full5:true, page:0, q:"", sortCol:"t", sortDir:-1};
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ","){ row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r"){ if (ch === "\r" && text[i+1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur !== "" || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.length > 1);
+}
+function toRecords(text){
+  const rows = parseCSV(text.replace(/^﻿/, ""));
+  const h = rows[0].map(x => x.trim());
+  const need = ["status","name","rare","pumping","linkedRobloxAccount_name","sellerPrice","createdAt"];
+  const miss = need.filter(k => !h.includes(k));
+  if (miss.length) throw new Error("Kolom tidak ditemukan: " + miss.join(", "));
+  const ix = k => h.indexOf(k);
+  return rows.slice(1).map(r => {
+    const w = new Date(new Date(r[ix("createdAt")]).getTime() + 8*3600*1000);
+    return { ok: String(r[ix("status")]).trim() === "1", name: r[ix("name")], rare: r[ix("rare")], pump: r[ix("pumping")], acc: r[ix("linkedRobloxAccount_name")],
+      price: parseFloat(String(r[ix("sellerPrice")]).replace(/\./g,"").replace(",", ".")) || 0, t: w, day: w.toISOString().slice(0,10), hour: w.getUTCHours() };
+  }).filter(d => !isNaN(d.t));
+}
+
+/* ---------- loading ---------- */
+async function boot(){
+  for (const n of CSV_NAMES){
+    try { const r = await fetch(n); if (r.ok){ const tx = await r.text(); if (tx.includes("createdAt")) return start(tx, n); } } catch(e){}
+  }
+  try { const s = localStorage.getItem(STORE_KEY); if (s){ const o = JSON.parse(s); return start(o.text, o.name + " (tersimpan di browser)"); } } catch(e){}
+  showLoader();
+}
+function showLoader(msg){ document.getElementById("loader").style.display = "block"; document.getElementById("app").style.display = "none"; document.getElementById("loadErr").textContent = msg || ""; }
+function readFile(f){
+  const fr = new FileReader();
+  fr.onload = () => { try { start(fr.result, f.name); try { localStorage.setItem(STORE_KEY, JSON.stringify({name:f.name, text:fr.result})); } catch(e){} } catch(e){ showLoader("Gagal membaca file: " + e.message); } };
+  fr.readAsText(f);
+}
+function start(text, name){
+  ALL = toRecords(text);
+  if (!ALL.length) throw new Error("CSV kosong");
+  const days = uniq(ALL.map(d => d.day)).sort(); FULLDAYS = days.slice(1, -1);
+  document.getElementById("loader").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("srcInfo").textContent = `${ALL.length.toLocaleString("id-ID")} transaksi · ${name}`;
+  initFilters(); render();
+}
+document.getElementById("file").addEventListener("change", e => e.target.files[0] && readFile(e.target.files[0]));
+document.getElementById("reload").addEventListener("click", () => document.getElementById("file").click());
+const LD = document.getElementById("loader");
+["dragenter","dragover"].forEach(ev => LD.addEventListener(ev, e => { e.preventDefault(); LD.classList.add("drag"); }));
+["dragleave","drop"].forEach(ev => LD.addEventListener(ev, e => { e.preventDefault(); LD.classList.remove("drag"); }));
+LD.addEventListener("drop", e => e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]));
+
+/* ---------- filters ---------- */
+function dayLbl(d){ const [,m,dd] = d.split("-"); return `${+dd} ${["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][+m-1]}`; }
+function chip(label, on){ const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = label; b.addEventListener("click", on); return b; }
+function fillSel(id, opts, set){ const s = document.getElementById(id); s.innerHTML = opts.map(([v,l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); s.onchange = () => { set(s.value); render(); }; }
+function initFilters(){
+  const days = uniq(ALL.map(d => d.day)).sort();
+  F = {days:new Set(days), status:"all", rare:"", pump:"", acc:"", name:"", hour:null};
+  F.from = days[0]; F.to = days[days.length - 1];
+  const setRange = () => { let a = fFrom.value || days[0], b = fTo.value || days[days.length - 1]; if (a > b) [a, b] = [b, a]; F.from = a; F.to = b; F.days = new Set(days.filter(d => d >= a && d <= b)); if (!F.days.size){ F.days = new Set(days); F.from = days[0]; F.to = days[days.length - 1]; } render(); };
+  const fFrom = document.getElementById("fFrom"), fTo = document.getElementById("fTo");
+  [fFrom, fTo].forEach(el => { el.min = days[0]; el.max = days[days.length - 1]; el.onchange = setRange; });
+  fillSel("fStat", [["all","Semua"],["ok","Sukses"],["fail","Gagal"]], v => F.status = v);
+  fillSel("fRare", [["","Semua"]].concat(RARE_ORDER.filter(r => ALL.some(d => d.rare === r)).map(r => [r, RARE_LBL[r]])), v => F.rare = v);
+  fillSel("fPump", [["","Semua"]].concat(PUMP_ORDER.filter(p => ALL.some(d => d.pump === p)).map(p => [p, PUMP_LBL[p]])), v => F.pump = v);
+  fillSel("fAcc", [["","Semua akun"]].concat(uniq(ALL.map(d => d.acc)).sort().map(a => [a,a])), v => F.acc = v);
+}
+const resetAll = () => { initFilters(); render(); };
+document.getElementById("reset").addEventListener("click", resetAll);
+document.getElementById("reset2").addEventListener("click", resetAll);
+function filtered(o = {}){
+  return ALL.filter(d => F.days.has(d.day) &&
+    (o.status === false || F.status === "all" || (F.status === "ok" ? d.ok : !d.ok)) &&
+    (o.rare === false || !F.rare || d.rare === F.rare) && (o.pump === false || !F.pump || d.pump === F.pump) &&
+    (o.acc === false || !F.acc || d.acc === F.acc) && (o.name === false || !F.name || d.name === F.name) &&
+    (o.hour === false || F.hour === null || d.hour === F.hour));
+}
+
+/* ---------- svg + tooltip + keyboard ---------- */
+const tip = document.getElementById("tip");
+function S(tag, attrs = {}, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function T(parent, x, y, txt, a = {}){ const t = S("text", Object.assign({x, y, fill:C.txt, "font-size":12}, a), parent); t.textContent = txt; return t; }
+function box(w, h, label){ return S("svg", {viewBox:`0 0 ${w} ${h}`, role:"img", "aria-label":label}); }
+function place(id, s){ const c = document.getElementById(id); c.innerHTML = ""; c.appendChild(s); }
+function showTip(html, x, y){ tip.innerHTML = html; tip.style.display = "block"; tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(y + 14, innerHeight - tip.offsetHeight - 8) + "px"; }
+function hit(g, label, html, onClick){
+  g.setAttribute("class", "hit"); g.setAttribute("aria-label", label);
+  g.addEventListener("mousemove", e => showTip(html, e.clientX, e.clientY));
+  g.addEventListener("mouseleave", () => tip.style.display = "none");
+  if (onClick){
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
+    g.addEventListener("click", onClick);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); onClick(); } });
+    g.addEventListener("focus", () => { const r = g.getBoundingClientRect(); showTip(html, r.left, r.bottom); });
+    g.addEventListener("blur", () => tip.style.display = "none");
+  }
+}
+function togs(id, opts, cur, set){ const el = document.getElementById(id); el.innerHTML = ""; opts.forEach(([k,l]) => { const b = chip(l, () => { set(k); render(); }); b.setAttribute("aria-pressed", cur === k); el.appendChild(b); }); }
+function callout(s, x, y, tx, ty, lines, col){ return;
+  S("path", {d:`M${tx} ${ty} L${x} ${y}`, stroke:col, "stroke-width":1.4, fill:"none", "stroke-dasharray":"3 3"}, s);
+  S("circle", {cx:x, cy:y, r:3.5, fill:C.hi}, s);
+  lines.forEach((l, i) => T(s, tx, ty + i * 16, l, {"font-size":i ? 12 : 13, "font-weight":i ? 400 : 700, fill:i ? C.mut : col}));
+}
+
+/* ---------- render ---------- */
+function render(){
+  tip.style.display = "none";
+  document.getElementById("fFrom").value = F.from; document.getElementById("fTo").value = F.to; document.getElementById("fStat").value = F.status;
+  ["fRare","fPump","fAcc"].forEach((id, i) => document.getElementById(id).value = [F.rare, F.pump, F.acc][i]);
+  const act = [];
+  if (F.name) act.push(["Pet: " + F.name, () => F.name = ""]); if (F.hour !== null) act.push([`Jam ${p2(F.hour)}.00`, () => F.hour = null]);
+  if (F.rare) act.push(["Rarity: " + RARE_LBL[F.rare], () => F.rare = ""]); if (F.pump) act.push(["Tipe: " + PUMP_LBL[F.pump], () => F.pump = ""]); if (F.acc) act.push(["Akun: " + F.acc, () => F.acc = ""]);
+  const A = document.getElementById("active"); A.innerHTML = "";
+  act.forEach(([l, clr]) => { const b = document.createElement("button"); b.type = "button"; b.className = "tag"; b.textContent = l + "  ×"; b.setAttribute("aria-label", "Hapus filter " + l); b.onclick = () => { clr(); render(); }; A.appendChild(b); });
+  const D = filtered();
+  const empty = !D.length;
+  document.getElementById("empty").style.display = empty ? "block" : "none";
+  document.getElementById("content").style.display = empty ? "none" : "block";
+  if (empty) return;
+  kpis(D); insights(); rq1(D); rq2(); rq3(); rq4(); rq5(); rev(); recs(); table(D);
+}
+
+/* ---------- KPI cards (with comparison) ---------- */
+function kpis(D){
+  const ok = D.filter(d => d.ok), fail = D.filter(d => !d.ok), R = revenue(D), lost = sum(fail.map(d => d.price));
+  const byPet = uniq(D.map(d => d.name)).map(n => { const a = D.filter(d => d.name === n); return {n, c:a.length, r:revenue(a)}; }).sort((a,b) => b.c - a.c);
+  const top = byPet[0];
+  const Dh = filtered({hour:false}).filter(d => FULLDAYS.length ? FULLDAYS.includes(d.day) : true);
+  const hr = Array.from({length:24}, (_, h) => Dh.filter(d => d.hour === h).length); const th = sum(hr) || 1;
+  let bw = 0, bs = 0; for (let h = 0; h < 24; h++){ const w = hr[h] + hr[(h+1)%24] + hr[(h+2)%24]; if (w > bw){ bw = w; bs = h; } }
+  const sr = D.length ? ok.length / D.length * 100 : 0;
+  const cards = [
+    ["ok big", "Pendapatan masuk", usd(R), `dari <b>${ok.length.toLocaleString("id-ID")}</b> transaksi sukses · <span class="bad">${usd(lost)}</span> hilang karena transaksi gagal`],
+    [sr >= 90 ? "ok" : "bad", "Tingkat sukses", pct(sr), `<b class="bad">${fail.length}</b> gagal dari ${D.length.toLocaleString("id-ID")} transaksi`],
+    [top && top.r / (R || 1) < top.c / D.length ? "bad" : "ok", "Pet terlaris", top ? esc(top.n) : "–", top ? `${pct(top.c / D.length * 100)} penjualan, tetapi <b>${pct(top.r / (R || 1) * 100)}</b> pendapatan` : ""],
+    ["ok", "Jam teramai (WITA)", `${p2(bs)}.00–${p2((bs+2)%24)}.59`, `<b>${pct(bw / th * 100)}</b> penjualan, ${fmt(bw / th * 100 / 12.5, 1)}× sebaran merata`],
+  ];
+  document.getElementById("kpis").innerHTML = cards.map(([c,l,v,s]) => `<div class="kpi fade ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+}
+
+/* ---------- dynamic insights ---------- */
+function insights(){
+  const out = [];
+  const D = filtered(); const R = revenue(D) || 1, N = D.length;
+  // 1 revenue vs volume
+  const pets = uniq(D.map(d => d.name)).map(n => { const a = D.filter(d => d.name === n); return {n, c:a.length, s:a.length / N * 100, r:revenue(a) / R * 100}; });
+  const topR = [...pets].sort((a,b) => b.r - a.r)[0], topC = [...pets].sort((a,b) => b.c - a.c)[0];
+  if (topR && topC && topR.n !== topC.n) out.push(["Key insight", `<b>${pct(topR.r)}</b> pendapatan berasal dari ${esc(topR.n)}, yang hanya ${topR.c} kali terjual (${pct(topR.s)}). Pet terlaris, ${esc(topC.n)}, cuma menyumbang ${pct(topC.r)}.`, false]);
+  else if (topC) out.push(["Key insight", `${esc(topC.n)} memimpin penjualan (${pct(topC.s)}) dan pendapatan (${pct(topC.r)}).`, false]);
+  // 2 failures concentration
+  const Df = filtered({status:false}); const fails = Df.filter(d => !d.ok);
+  if (fails.length){
+    const acc = uniq(fails.map(d => d.acc)).map(a => ({a, f:fails.filter(d => d.acc === a).length})).sort((x,y) => y.f - x.f)[0];
+    const sh = acc.f / fails.length * 100;
+    out.push(["Attention", sh >= 35 ? `<b>${pct(sh)}</b> transaksi gagal berasal dari satu akun: ${esc(acc.a)}. Potensi hilang ${usd(sum(fails.map(d => d.price)))}.` : `${fails.length} transaksi gagal (${pct(fails.length / Df.length * 100)}), potensi hilang ${usd(sum(fails.map(d => d.price)))}.`, true]);
+  }
+  // 3 rarity anomaly
+  const Dr = filtered({rare:false});
+  const rs = RARE_ORDER.map(r => { const a = Dr.filter(d => d.rare === r).map(d => d.price); return {r, n:a.length, v:median(a)}; }).filter(o => o.n > 5);
+  for (let i = 1; i < rs.length; i++) if (rs[i].v < rs[i-1].v){ out.push(["Attention", `Median ${RARE_LBL[rs[i].r]} (${usd(rs[i].v)}) <b>${fmt((1 - rs[i].v / rs[i-1].v) * 100, 1)}% lebih murah</b> dari ${RARE_LBL[rs[i-1].r]}. Rarity saja tidak menjamin harga.`, true]); break; }
+  // 4 peak hour
+  const Dh = filtered({hour:false}).filter(d => FULLDAYS.includes(d.day));
+  if (Dh.length){
+    const hr = Array.from({length:24}, (_, h) => Dh.filter(d => d.hour === h).length); const th = sum(hr);
+    let bw = 0, bs = 0; for (let h = 0; h < 24; h++){ const w = hr[h] + hr[(h+1)%24] + hr[(h+2)%24]; if (w > bw){ bw = w; bs = h; } }
+    out.push(["Key insight", `<b>${pct(bw / th * 100)}</b> penjualan terjadi pukul ${p2(bs)}.00–${p2((bs+2)%24)}.59 WITA, saat siang hari di Amerika Serikat.`, false]);
+  }
+  // 5 type efficiency (fallback)
+  if (out.length < 4){
+    const Dp = filtered({pump:false}); const tp = PUMP_ORDER.map(p => { const a = Dp.filter(d => d.pump === p); return {p, n:a.length, f:a.length ? a.filter(d => !d.ok).length / a.length * 100 : 0}; }).filter(o => o.n);
+    const w = [...tp].sort((a,b) => b.f - a.f)[0]; if (w) out.push(["Attention", `${PUMP_LBL[w.p]} punya tingkat gagal tertinggi: <b>${pct(w.f)}</b>.`, true]);
+  }
+  document.getElementById("ins").innerHTML = out.slice(0, 4).map(([k, t, att]) => `<div class="icard fade ${att ? "att" : ""}"><div class="k">${k.toUpperCase()}</div><p>${t}</p></div>`).join("");
+}
+
+/* ---------- RQ1 ---------- */
+function rq1(D){
+  togs("t1sort", [["jual","Urutkan: penjualan"],["untung","Urutkan: pendapatan"]], st.sort1, v => st.sort1 = v);
+  togs("t1n", [[5,"Top 5"],[8,"Top 8"],[12,"Top 12"]], st.n1, v => st.n1 = v);
+  const Dx = filtered({name:false}); const tot = Dx.length || 1, totR = revenue(Dx) || 1;
+  const pets = uniq(Dx.map(d => d.name)).map(n => { const a = Dx.filter(d => d.name === n); return {n, c:a.length, s:a.length / tot * 100, r:revenue(a) / totR * 100, rv:revenue(a), p:median(a.map(d => d.price))}; });
+  pets.sort((a,b) => st.sort1 === "jual" ? b.c - a.c : b.r - a.r);
+  const top = pets.slice(0, st.n1), best = [...pets].sort((a,b) => b.c - a.c)[0], hiR = [...pets].sort((a,b) => b.r - a.r)[0];
+  document.getElementById("a1").innerHTML = best ? `<span class="${best.r < best.s ? "bad" : "ok"}">${esc(best.n)}</span>` : "–";
+  document.getElementById("h1").textContent = best ? `Terjual ${best.c} kali (${pct(best.s)} dari semua penjualan), tetapi menyumbang ${pct(best.r)} pendapatan.` : "";
+  const W = 1240, LW = 170, rowH = 34, H = top.length * rowH + 44, mx = Math.max(10, ...top.map(p => Math.max(p.s, p.r))) * 1.12, X = v => LW + v / mx * (W - LW - 380);
+  const s = box(W, H, "Porsi penjualan dan pendapatan per pet");
+  [0, 10, 20, 30, 40, 50].filter(v => v <= mx).forEach(v => { S("line", {x1:X(v), x2:X(v), y1:4, y2:H - 26, stroke:C.grid}, s); T(s, X(v), H - 10, v + "%", {"text-anchor":"middle", fill:C.mut, "font-size":11, class:"mono"}); });
+  T(s, X(0), H - 10 + 0, "", {});
+  top.forEach((p, i) => {
+    const y = 4 + i * rowH, g = S("g", {}, s), col = (hiR && p.n === hiR.n) || (best && p.n === best.n) ? C.hi : C.neu;
+    S("rect", {class:"bg", x:0, y, width:W - 380 + 20, height:rowH - 2, fill:"transparent", rx:3}, g);
+    T(g, LW - 10, y + 20, p.n, {"text-anchor":"end", "font-size":13, fill:C.txt, "font-weight":F.name === p.n ? 700 : 400});
+    S("rect", {class:"mk", x:LW, y:y + 4, width:Math.max(1, X(p.s) - LW), height:11, rx:2, fill:C.dgray}, g);
+    S("rect", {class:"mk", x:LW, y:y + 17, width:Math.max(1, X(p.r) - LW), height:11, rx:2, fill:col}, g);
+    T(g, X(p.s) + 5, y + 13, pct(p.s), {fill:C.mut, "font-size":11, class:"mono"});
+    T(g, X(p.r) + 5, y + 26, pct(p.r), {fill:C.txt, "font-size":11.5, "font-weight":700, class:"mono"});
+    hit(g, `${p.n}: ${pct(p.s)} penjualan, ${pct(p.r)} pendapatan`, `<b>${esc(p.n)}</b><br>${p.c} terjual (${pct(p.s)})<br>Pendapatan ${usd(p.rv)} (${pct(p.r)})<br>Harga median ${usd(p.p)}<br><i>Klik / Enter untuk filter</i>`, () => { F.name = F.name === p.n ? "" : p.n; render(); });
+  });
+  T(s, X(0), H - 26 + 30, "", {});
+  // annotations
+  const ib = top.findIndex(p => best && p.n === best.n), topR = [...pets].sort((a,b) => b.r - a.r)[0], ir = top.findIndex(p => topR && p.n === topR.n);
+  const ax = W - 350;
+  if (ib >= 0 && best.r < best.s) callout(s, X(best.r) + 46, 4 + ib * rowH + 22, ax, 4 + ib * rowH + 16, [`Laris, tapi buntung`, `${pct(best.s)} penjualan → ${pct(best.r)} pendapatan`], C.red);
+  if (ir >= 0 && topR.n !== (best && best.n)) callout(s, X(topR.r) + 46, 4 + ir * rowH + 22, ax, Math.max(4 + ir * rowH + 16, 4 + (ib + 2) * rowH + 4), [`Sedikit, tapi untung`, `${pct(topR.s)} penjualan → ${pct(topR.r)} pendapatan`], C.blue);
+  T(s, 0, H - 10, "% dari total", {fill:C.mut, "font-size":11});
+  place("c1", s);
+}
+
+/* ---------- generic Data-Studio-style charts ---------- */
+function niceStep(v){ const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function axis(v){ const st = niceStep(Math.max(v, 1e-9) / 4); const k = Math.ceil(v / st); return {mx:k * st, st, k}; }
+function niceMax(v){ if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function colChart(id, items, o){
+  const W = o.W || 700, H = o.H || 290, pl = 52, pr = 12, pt = 30, pb = o.pb || 46, ih = H - pt - pb;
+  const ax = axis(Math.max(...items.map(d => d.v + (d.v2 || 0)), 0) * 1.08), mx = ax.mx, Y = v => pt + ih - v / mx * ih;
+  const s = box(W, H, o.aria);
+  if (o.ylab) T(s, 0, 14, o.ylab, {"font-size":12});
+  for (let k = 0; k <= ax.k; k++){ const v = ax.st * k; S("line", {x1:pl, x2:W - pr, y1:Y(v), y2:Y(v), stroke:k ? C.grid : "#9AA0A6"}, s); T(s, pl - 8, Y(v) + 4, o.fmtAxis(v), {"text-anchor":"end", "font-size":11.5}); }
+  const slot = (W - pl - pr) / items.length, bw = Math.min(o.maxBar || 64, slot * 0.62);
+  items.forEach((d, i) => {
+    const x = pl + i * slot + (slot - bw) / 2, g = S("g", {}, s), h1 = d.v / mx * ih, h2 = (d.v2 || 0) / mx * ih;
+    S("rect", {class:"bg", x:pl + i * slot, y:pt, width:slot, height:ih + pb, fill:"transparent"}, g);
+    S("rect", {class:"mk", x, y:Y(d.v), width:bw, height:Math.max(h1, d.v > 0 ? 1 : 0), fill:d.hi ? C.hi : C.neu}, g);
+    if (h2) S("rect", {class:"mk", x, y:Y(d.v) - h2, width:bw, height:h2, fill:C.lgray}, g);
+    if (d.lbl !== undefined && (o.allLabels || d.hi)) T(g, x + bw / 2, Y(d.v + (d.v2 || 0)) - 6, d.lbl, {"text-anchor":"middle", "font-size":12, "font-weight":d.hi ? 700 : 400});
+    if (d.x !== "") T(g, x + bw / 2, pt + ih + 17, d.x, {"text-anchor":"middle", "font-size":12, "font-weight":d.sel ? 700 : 400});
+    if (d.x2) T(g, x + bw / 2, pt + ih + 33, d.x2, {"text-anchor":"middle", "font-size":11});
+    hit(g, d.aria, d.tip, d.click);
+  });
+  if (o.after) o.after(s, {x:i => pl + i * slot + slot / 2, Y});
+  place(id, s);
+}
+function hbarChart(id, items, o){
+  const W = o.W || 560, LW = o.LW || 170, rh = o.rh || 28, pt = o.title ? 26 : 6, H = pt + items.length * rh + 6, BW = W - LW - (o.right || 120);
+  const mx = Math.max(...items.map(d => d.v), 1e-9);
+  const s = box(W, H, o.aria);
+  if (o.title) T(s, 0, 14, o.title, {"font-size":12});
+  S("line", {x1:LW, x2:LW, y1:pt, y2:H - 4, stroke:"#9AA0A6"}, s);
+  items.forEach((d, i) => {
+    const y = pt + i * rh, g = S("g", {}, s), w = Math.max(d.v > 0 ? 2 : 0, d.v / mx * BW);
+    S("rect", {class:"bg", x:0, y, width:W, height:rh - 2, fill:"transparent"}, g);
+    T(g, LW - 8, y + rh / 2 + 4, d.name, {"text-anchor":"end", "font-size":12.5, "font-weight":d.sel ? 700 : 400});
+    S("rect", {class:"mk", x:LW, y:y + 5, width:w, height:rh - 12, fill:d.hi ? C.hi : C.neu}, g);
+    T(g, LW + w + 6, y + rh / 2 + 4, d.lbl, {"font-size":12, "font-weight":d.hi ? 700 : 400});
+    hit(g, d.aria, d.tip, d.click);
+  });
+  place(id, s);
+}
+
+function lineChart(id, pts, o){
+  const W = o.W || 680, H = o.H || 270, pl = 56, pr = 28, pt = 30, pb = 34, ih = H - pt - pb;
+  const ax = axis(Math.max(o.minMax || 0, ...pts.map(p => Math.max(p.v, p.v2 || 0))) * 1.1), mx = ax.mx;
+  const x = i => pl + (pts.length === 1 ? (W - pl - pr) / 2 : 20 + i * (W - pl - pr - 40) / (pts.length - 1)), y = v => pt + ih - v / mx * ih;
+  const s = box(W, H, o.aria);
+  T(s, 0, 14, o.ylab, {"font-size":12});
+  for (let k = 0; k <= ax.k; k++){ const v = ax.st * k; S("line", {x1:pl, x2:W - pr, y1:y(v), y2:y(v), stroke:k ? C.grid : "#9AA0A6"}, s); T(s, pl - 8, y(v) + 4, o.fmtAxis(v), {"text-anchor":"end", "font-size":11.5}); }
+  if (pts.length > 1){
+    if (pts.some(p => p.v2 !== undefined)) S("path", {d:pts.map((p,i) => `${i ? "L" : "M"}${x(i)} ${y(p.v2)}`).join(" "), fill:"none", stroke:C.lgray, "stroke-width":2, "stroke-dasharray":"5 4"}, s);
+    S("path", {d:pts.map((p,i) => `${i ? "L" : "M"}${x(i)} ${y(p.v)}`).join(" "), fill:"none", stroke:C.neu, "stroke-width":2}, s);
+  }
+  pts.forEach((p, i) => {
+    const g = S("g", {}, s);
+    S("rect", {class:"bg", x:x(i) - 28, y:pt, width:56, height:ih + pb, fill:"transparent"}, g);
+    if (p.v2 !== undefined) S("circle", {cx:x(i), cy:y(p.v2), r:3, fill:"#fff", stroke:C.lgray, "stroke-width":2}, g);
+    S("circle", {class:"mk", cx:x(i), cy:y(p.v), r:p.hi ? 6 : 4, fill:p.hollow ? "#fff" : p.hi ? C.hi : C.neu, stroke:p.hi ? C.hi : C.neu, "stroke-width":2}, g);
+    T(g, x(i), y(p.v) - 11, p.lbl, {"text-anchor":"middle", "font-size":12, "font-weight":p.hi ? 700 : 400});
+    T(g, x(i), H - 12, p.x, {"text-anchor":"middle", "font-size":12});
+    hit(g, p.aria, p.tip);
+  });
+  place(id, s);
+}
+function donutChart(id, parts, o){
+  const W = o.W || 470, H = o.H || 250, cx = 125, cy = 125, r1 = 105, r0 = 62, tot = sum(parts.map(p => p.v)) || 1;
+  const s = box(W, H, o.aria); let a = -Math.PI / 2;
+  parts.forEach(p => {
+    const a2 = a + p.v / tot * Math.PI * 2, big = a2 - a > Math.PI ? 1 : 0, g = S("g", {}, s);
+    const P = (r, t) => `${cx + r * Math.cos(t)} ${cy + r * Math.sin(t)}`;
+    S("path", {class:"mk", d:`M${P(r1, a)} A${r1} ${r1} 0 ${big} 1 ${P(r1, a2 - 1e-6)} L${P(r0, a2 - 1e-6)} A${r0} ${r0} 0 ${big} 0 ${P(r0, a)} Z`, fill:p.col, stroke:"#fff", "stroke-width":2}, g);
+    hit(g, p.aria, p.tip, p.click); a = a2;
+  });
+  T(s, cx, cy + 2, o.center, {"text-anchor":"middle", "font-size":22, "font-weight":700});
+  T(s, cx, cy + 20, o.centerSub, {"text-anchor":"middle", "font-size":12});
+  parts.forEach((p, i) => {
+    const y = 70 + i * 44, g = S("g", {}, s);
+    S("rect", {class:"bg", x:258, y:y - 18, width:W - 260, height:40, fill:"transparent"}, g);
+    S("rect", {x:262, y:y - 9, width:12, height:12, fill:p.col}, g);
+    T(g, 282, y + 2, p.name, {"font-size":14, "font-weight":p.hi || p.sel ? 700 : 400});
+    T(g, 282, y + 19, `${pct(p.v / tot * 100)} · ${p.n} transaksi`, {"font-size":12});
+    hit(g, p.aria, p.tip, p.click);
+  });
+  place(id, s);
+}
+
+/* ---------- RQ2 ---------- */
+function rq2(){
+  togs("t2", [["median","Median"],["mean","Rata-rata"]], st.stat2, v => st.stat2 = v);
+  const Dr = filtered({rare:false});
+  const rs = RARE_ORDER.map(r => { const a = Dr.filter(d => d.rare === r).map(d => d.price); return {r, n:a.length, v:a.length ? (st.stat2 === "median" ? median(a) : sum(a) / a.length) : 0, mn:a.length ? Math.min(...a) : 0, mx:a.length ? Math.max(...a) : 0}; }).filter(o => o.n > 0);
+  let an = null; for (let i = 1; i < rs.length; i++) if (rs[i].v < rs[i-1].v && rs[i-1].n > 5 && rs[i].n > 5){ an = [rs[i-1], rs[i]]; break; }
+  document.getElementById("a2").textContent = an ? "Tidak selalu" : (rs.length > 1 ? "Naik berurutan" : "–");
+  document.getElementById("h2").textContent = an ? `${RARE_LBL[an[1].r]} justru ${fmt((1 - an[1].v / an[0].v) * 100, 1)}% lebih murah dari ${RARE_LBL[an[0].r]} (${st.stat2 === "median" ? "median" : "rata-rata"} harga per transaksi).` : "Untuk filter ini, harga naik mengikuti rarity.";
+  colChart("c2", rs.map(o => ({x:RARE_LBL[o.r], x2:`n = ${o.n}`, v:o.v, lbl:"$" + fmt(o.v, 2), hi:an && an[1].r === o.r, sel:F.rare === o.r,
+    aria:`${RARE_LBL[o.r]}: ${usd(o.v)}`, tip:`<b>${RARE_LBL[o.r]}</b><br>${st.stat2 === "median" ? "Median" : "Rata-rata"} ${usd(o.v)}<br>Rentang ${usd(o.mn)} – ${usd(o.mx)}<br>${o.n} transaksi${o.n < 5 ? "<br><b>Sampel sangat kecil</b>" : ""}`,
+    click:() => { F.rare = F.rare === o.r ? "" : o.r; render(); }})),
+    {aria:"Harga per rarity", ylab:`${st.stat2 === "median" ? "Median" : "Rata-rata"} harga per transaksi (USD)`, fmtAxis:v => "$" + fmt(v, 2), allLabels:true, pb:50,
+     after0:(s, a) => { if (an){ const i = rs.indexOf(an[1]); T(s, a.x(i), a.Y(an[1].v) - 24, `−${fmt((1 - an[1].v / an[0].v) * 100, 1)}% vs ${RARE_LBL[an[0].r]}`, {"text-anchor":"middle", "font-size":12, "font-weight":700}); } }});
+}
+
+/* ---------- RQ3 ---------- */
+function rq3(){
+  const Dp = filtered({pump:false}); const tot = Dp.length || 1, totR = revenue(Dp) || 1;
+  const ps = PUMP_ORDER.map(p => { const a = Dp.filter(d => d.pump === p); return {p, c:a.length, s:a.length / tot * 100, r:revenue(a) / totR * 100, f:a.length ? a.filter(d => !d.ok).length / a.length * 100 : 0}; }).filter(o => o.c > 0).sort((a,b) => b.c - a.c);
+  const top = ps[0];
+  document.getElementById("a3").textContent = top ? PUMP_LBL[top.p] : "–";
+  document.getElementById("h3").textContent = top ? `${pct(top.s)} dari semua penjualan (${top.c} transaksi).` : "";
+  const shades = [C.hi, C.neu, C.lgray];
+  donutChart("c3", ps.map((o, k) => ({name:PUMP_LBL[o.p], v:o.c, n:o.c, col:shades[k], hi:k === 0, sel:F.pump === o.p, aria:`${PUMP_LBL[o.p]}: ${pct(o.s)}`,
+    tip:`<b>${PUMP_LBL[o.p]}</b><br>${o.c} terjual (${pct(o.s)})<br>${pct(o.r)} pendapatan<br>Tingkat gagal ${pct(o.f)}`, click:() => { F.pump = F.pump === o.p ? "" : o.p; render(); }})),
+    {aria:"Porsi penjualan per tipe pet", center:top ? pct(top.s) : "", centerSub:top ? PUMP_LBL[top.p] : ""});
+  document.getElementById("c3t").innerHTML = `<table><thead><tr><th>Tipe</th><th class="n">Terjual</th><th class="n">% penjualan</th><th class="n">% pendapatan</th><th class="n">% gagal</th></tr></thead><tbody>` +
+    ps.map(o => `<tr><td>${PUMP_LBL[o.p]}</td><td class="n">${o.c}</td><td class="n">${pct(o.s)}</td><td class="n">${pct(o.r)}</td><td class="n">${pct(o.f)}</td></tr>`).join("") + "</tbody></table>";
+}
+
+/* ---------- RQ4 ---------- */
+function rq4(){
+  const D = filtered({status:false}); const days = [...F.days].sort();
+  const per = days.map(d => { const a = D.filter(x => x.day === d); const f = a.filter(x => !x.ok).length; return {d, n:a.length, f, r:a.length ? f / a.length * 100 : 0}; });
+  const tf = sum(per.map(p => p.f)), tn = sum(per.map(p => p.n));
+  document.getElementById("a4").textContent = `${tf} transaksi (${tn ? pct(tf / tn * 100) : "–"})`;
+  const ok30 = per.filter(p => p.n >= 30), worst = [...ok30].sort((a,b) => b.r - a.r)[0], last = ok30[ok30.length - 1];
+  document.getElementById("h4").textContent = worst ? `Terbanyak ${dayLbl(worst.d)} (${pct(worst.r)})${last && last.d !== worst.d ? `, lalu turun ke ${pct(last.r)} pada ${dayLbl(last.d)}` : ""}. Potensi hilang ${usd(sum(D.filter(d => !d.ok).map(d => d.price)))}.` : "";
+  lineChart("c4", per.map(p => ({x:dayLbl(p.d) + (p.n < 30 ? "*" : ""), v:p.r, lbl:pct(p.r), hi:worst && worst.d === p.d, hollow:p.n < 30 && !(worst && worst.d === p.d),
+    aria:`${dayLbl(p.d)}: ${pct(p.r)} gagal`, tip:`<b>${dayLbl(p.d)}</b><br>${p.f} gagal dari ${p.n} transaksi<br>Tingkat gagal ${pct(p.r)}${p.n < 30 ? "<br>* Data hari ini tidak penuh" : ""}`})),
+    {aria:"Tingkat transaksi gagal per hari", ylab:"Tingkat gagal per hari (% transaksi)", fmtAxis:v => fmt(v, 0) + "%", minMax:5});
+  const fails = D.filter(d => !d.ok), totF = fails.length || 1;
+  const acc = uniq(D.map(d => d.acc)).map(a => { const r = D.filter(d => d.acc === a); const f = r.filter(d => !d.ok).length; return {a, n:r.length, f, r:r.length ? f / r.length * 100 : 0, sh:f / totF * 100}; }).sort((a,b) => b.f - a.f);
+  hbarChart("c4b", acc.map((o, i) => ({name:o.a.length > 20 ? o.a.slice(0, 19) + "..." : o.a, v:o.f, lbl:`${o.f} · ${pct(o.sh)}`, hi:i === 0 && o.f > 0, sel:F.acc === o.a, aria:`${o.a}: ${o.f} gagal`,
+    tip:`<b>${esc(o.a)}</b><br>${o.f} gagal dari ${o.n} transaksi<br>Tingkat gagal akun ${pct(o.r)}<br>${pct(o.sh)} dari semua kegagalan`, click:() => { F.acc = F.acc === o.a ? "" : o.a; render(); }})),
+    {aria:"Transaksi gagal per akun", title:"Transaksi gagal per akun (jumlah · % dari semua gagal)", W:560, LW:170, rh:27, right:110});
+}
+
+/* ---------- RQ5 ---------- */
+function rq5(){
+  togs("t5", [[true,"Hanya hari penuh"],[false,"Semua tanggal terpilih"]], st.full5, v => st.full5 = v);
+  const D = filtered({hour:false}).filter(d => !st.full5 || FULLDAYS.includes(d.day));
+  const hr = Array.from({length:24}, (_, h) => D.filter(d => d.hour === h).length), tot = sum(hr) || 1;
+  let bw = 0, bs = 0; for (let h = 0; h < 24; h++){ const w = hr[h] + hr[(h+1)%24] + hr[(h+2)%24]; if (w > bw){ bw = w; bs = h; } }
+  const win = [bs, (bs+1)%24, (bs+2)%24];
+  document.getElementById("a5").textContent = `${p2(bs)}.00–${p2((bs+2)%24)}.59 WITA`;
+  document.getElementById("h5").textContent = `${pct(bw / tot * 100)} penjualan terjadi di jendela 3 jam ini, ${fmt(bw / tot * 100 / 12.5, 1)}× sebaran merata. Saat itu siang hari di Amerika Serikat.`;
+  colChart("c5", hr.map((v, h) => ({x:h % 3 === 0 ? p2(h) : "", v, lbl:String(v), hi:win.includes(h), sel:F.hour === h, aria:`Jam ${p2(h)}: ${v} penjualan`,
+    tip:`<b>${p2(h)}.00–${p2(h)}.59 WITA</b><br>${v} penjualan (${pct(v / tot * 100)})`, click:() => { F.hour = F.hour === h ? null : h; render(); }})),
+    {aria:"Penjualan per jam", ylab:"Jumlah penjualan per jam (WITA)", fmtAxis:v => fmt(v, 0), W:560, H:280, pb:36, maxBar:18});
+}
+
+/* ---------- revenue per day ---------- */
+function rev(){
+  const D = filtered({status:false}); const days = [...F.days].sort();
+  const per = days.map(d => { const a = D.filter(x => x.day === d); return {d, ok:revenue(a), lost:sum(a.filter(x => !x.ok).map(x => x.price))}; });
+  const tot = sum(per.map(p => p.ok)), best = [...per].sort((a,b) => b.ok - a.ok)[0];
+  document.getElementById("a6").textContent = usd(tot);
+  document.getElementById("h6").textContent = best ? `Hari terbaik ${dayLbl(best.d)}: ${usd(best.ok)} (${pct(best.ok / (tot || 1) * 100)} dari total). Total hilang karena gagal: ${usd(sum(per.map(p => p.lost)))}.` : "";
+  lineChart("c6", per.map(p => ({x:dayLbl(p.d) + (FULLDAYS.includes(p.d) ? "" : "*"), v:p.ok, v2:p.lost, lbl:"$" + fmt(p.ok, 0), hi:best && best.d === p.d,
+    aria:`${dayLbl(p.d)}: ${usd(p.ok)}`, tip:`<b>${dayLbl(p.d)}</b><br>Masuk ${usd(p.ok)}<br>Hilang ${usd(p.lost)}${FULLDAYS.includes(p.d) ? "" : "<br>* Hari tidak penuh"}`})),
+    {aria:"Pendapatan per hari", ylab:"Pendapatan per hari (USD)", fmtAxis:v => "$" + fmt(v, 0), W:700, H:300});
+}
+
+/* ---------- recommendations ---------- */
+function recs(){
+  const D = filtered({status:false}); const R = revenue(D) || 1;
+  const pets = uniq(D.map(d => d.name)).map(n => { const a = D.filter(d => d.name === n); return {n, c:a.length, r:revenue(a) / R * 100}; });
+  const topR = [...pets].sort((a,b) => b.r - a.r)[0];
+  const fails = D.filter(d => !d.ok); const acc = uniq(fails.map(d => d.acc)).map(a => ({a, f:fails.filter(d => d.acc === a).length})).sort((x,y) => y.f - x.f)[0];
+  const items = [
+    ["Kejar margin, bukan volume", topR ? `${esc(topR.n)} menyumbang ${pct(topR.r)} pendapatan dari ${topR.c} transaksi. Pet murah tetap dijual untuk perputaran cepat.` : ""],
+    ["Sebar pesanan besar ke beberapa akun", acc ? `${pct(acc.f / (fails.length || 1) * 100)} kegagalan datang dari ${esc(acc.a)}. Batasi jumlah pet identik per pesanan.` : "Tidak ada transaksi gagal pada filter ini."],
+    ["Stok siap sebelum 23.00 WITA", "Puncak penjualan terjadi dini hari WITA, saat pembeli di Amerika Serikat sedang siang."],
+  ];
+  document.getElementById("recs").innerHTML = items.map(([h, p], i) => `<div class="rec fade"><div class="n">0${i + 1}</div><h3>${h}</h3><p>${p}</p></div>`).join("");
+}
+
+/* ---------- table ---------- */
+const COLS = [["t","Waktu (WITA)"],["name","Pet"],["rare","Rarity"],["pump","Tipe"],["acc","Akun"],["price","Harga (USD)","n"],["ok","Status"]];
+function table(D){
+  const q = st.q.toLowerCase();
+  const rows = D.filter(d => !q || d.name.toLowerCase().includes(q) || d.acc.toLowerCase().includes(q));
+  rows.sort((a,b) => { const va = a[st.sortCol], vb = b[st.sortCol]; return (va > vb ? 1 : va < vb ? -1 : 0) * st.sortDir; });
+  const per = 15, pages = Math.max(1, Math.ceil(rows.length / per)); st.page = Math.min(st.page, pages - 1);
+  const th = document.querySelector("#tbl thead");
+  th.innerHTML = "<tr>" + COLS.map(([k,l,c]) => `<th class="${c || ""}" aria-sort="${st.sortCol === k ? (st.sortDir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-k="${k}">${l}${st.sortCol === k ? (st.sortDir > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("") + "</tr>";
+  th.querySelectorAll("button").forEach(b => b.onclick = () => { const k = b.dataset.k; st.sortDir = st.sortCol === k ? -st.sortDir : 1; st.sortCol = k; table(filtered()); });
+  document.querySelector("#tbl tbody").innerHTML = rows.slice(st.page * per, st.page * per + per).map(d =>
+    `<tr><td class="mono">${dayLbl(d.day)} ${p2(d.t.getUTCHours())}.${p2(d.t.getUTCMinutes())}</td><td>${esc(d.name)}</td><td>${RARE_LBL[d.rare] || esc(d.rare)}</td><td>${PUMP_LBL[d.pump] || esc(d.pump)}</td><td>${esc(d.acc)}</td><td class="n mono">${fmt(d.price, 2)}</td><td class="${d.ok ? "" : "bad"}">${d.ok ? "Sukses" : "Gagal"}</td></tr>`).join("");
+  document.getElementById("pinfo").textContent = `${rows.length.toLocaleString("id-ID")} transaksi · halaman ${st.page + 1} dari ${pages}`;
+  document.getElementById("prev").disabled = st.page === 0; document.getElementById("next").disabled = st.page >= pages - 1;
+}
+document.getElementById("q").addEventListener("input", e => { st.q = e.target.value; st.page = 0; table(filtered()); });
+document.getElementById("prev").addEventListener("click", () => { st.page--; table(filtered()); });
+document.getElementById("next").addEventListener("click", () => { st.page++; table(filtered()); });
+
+boot();
+</script>
+</body>
+</html>
