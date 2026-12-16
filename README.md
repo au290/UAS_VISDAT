@@ -46,7 +46,7 @@ Pengolahan data:
 
 ## Dashboard
 
-![Tampilan dashboard](2310817210014_screenshot.png)
+![Tampilan dashboard](2310817210014_dashboard.png)
 
 Dashboard memuat 4 KPI, 6 panel grafik, filter tanggal, status, rarity, tipe pet, dan akun, serta daftar transaksi yang bisa dicari dan diurutkan. Batang dan irisan donat bisa diklik untuk menyaring data.
 
